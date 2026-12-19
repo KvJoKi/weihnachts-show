@@ -74,6 +74,7 @@ details li{margin:6px 0;color:var(--mut)}
 <div class="bar"><div class="in">
   <button class="pill" id="mus">♪ Musik an</button>
   <label class="vol">Musik <input id="mvol" type="range" min="0" max="100" value="45"></label>
+  <button class="pill" id="lbar" title="Licht der Glow verbinden">💡 Licht verbinden</button>
   <button class="pill stop" id="stop">■ Stopp</button>
 </div></div>
 <header>
@@ -240,7 +241,11 @@ function startMusic(fade = 2) {
 async function farewell() {
   const tk = S.run;
   fx('schlitten');
-  try { await sleep(3000, tk); stopMusic(8); } catch (e) {}
+  try {
+    await sleep(3000, tk); stopMusic(8);
+    await sleep(8500, tk);
+    if ($('lauto').checked) glow(8, 0);   // show is over: light off
+  } catch (e) {}
 }
 function stopMusic(fade = 0) {
   if (!S.music) return;
@@ -381,24 +386,29 @@ document.addEventListener('visibilitychange', async () => {
 const GLOW_UUID = '0cf12d31-fac3-4553-bd80-d6832e7b3166';
 const L = {port: null, w: null};
 const lst = t => $('lst').textContent = t;
+function lbar(state) {   // header button shows the connection state
+  const b = $('lbar');
+  b.textContent = state === 'ok' ? '💡 Licht ✓' : state === 'err' ? '💡 Licht ✕ – nochmal' : '💡 Licht verbinden';
+  b.style.background = state === 'ok' ? '#2f6b3f' : state === 'err' ? '#7a2a22' : '';
+}
 function glowPkt(id, val) {   // 08 EE 00 00 00 0E <id> 0B 00 <val> <sum>
   const b = [0x08, 0xee, 0, 0, 0, 0x0e, id, 0x0b, 0, val];
   b.push(b.reduce((a, x) => a + x, 0) & 255);
   return new Uint8Array(b);
 }
 async function lightConnect() {
-  if (!('serial' in navigator)) { lst('Hier gibt es kein Web Serial – entweder blockiert der claude.ai-Rahmen es, oder Chrome ist zu alt (ab Version 137).'); return; }
+  if (!('serial' in navigator)) { lbar('err'); lst('Hier gibt es kein Web Serial – entweder blockiert der claude.ai-Rahmen es, oder Chrome ist zu alt (ab Version 137).'); return; }
   try {
     const port = await navigator.serial.requestPort({allowedBluetoothServiceClassIds: [GLOW_UUID], filters: [{bluetoothServiceClassId: GLOW_UUID}]});
     await port.open({baudRate: 115200});
     L.port = port; L.w = port.writable.getWriter();
     (async () => { try { const r = port.readable.getReader(); while (true) { const {done} = await r.read(); if (done) break; } } catch (e) {} })();
-    lst('✓ Licht verbunden.');
-  } catch (e) { lst('Nicht verbunden: ' + e.name + ' – ' + e.message); }
+    lst('✓ Licht verbunden.'); lbar('ok');
+  } catch (e) { lst('Nicht verbunden: ' + e.name + ' – ' + e.message); lbar('err'); }
 }
 async function glow(id, val) {
   if (!L.w) return;
-  try { await L.w.write(glowPkt(id, val)); } catch (e) { lst('Senden fehlgeschlagen: ' + e.message); }
+  try { await L.w.write(glowPkt(id, val)); } catch (e) { lst('Senden fehlgeschlagen: ' + e.message); lbar('err'); L.w = null; }
 }
 // Show automation: spooky intro = preset 2 (mode value 1), Santa = preset 5 (mode value 4)
 async function autoLight(christmas) {
@@ -408,6 +418,7 @@ async function autoLight(christmas) {
   await glow(7, christmas ? 4 : 1);
 }
 $('lcon').addEventListener('click', lightConnect);
+$('lbar').addEventListener('click', () => { if (!L.w) lightConnect(); else lst('Licht ist schon verbunden.'); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-l]'); if (!b) return;
   const k = b.dataset.l;
