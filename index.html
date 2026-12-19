@@ -403,7 +403,10 @@ async function lightConnect() {
     await port.open({baudRate: 115200});
     L.port = port; L.w = port.writable.getWriter();
     (async () => { try { const r = port.readable.getReader(); while (true) { const {done} = await r.read(); if (done) break; } } catch (e) {} })();
-    lst('✓ Licht verbunden.'); lbar('ok');
+    lst('✓ Licht verbunden – Preset 2 gewählt, Licht aus bis zum Start.'); lbar('ok');
+    await glow(7, 1);                                  // preselect preset 2 …
+    await new Promise(r => setTimeout(r, 150));
+    await glow(8, 0);                                  // … and stay dark until the intro starts
   } catch (e) { lst('Nicht verbunden: ' + e.name + ' – ' + e.message); lbar('err'); }
 }
 async function glow(id, val) {
