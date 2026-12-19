@@ -107,7 +107,7 @@ details li{margin:6px 0;color:var(--mut)}
     <button class="j" data-l="m3">Modus 4</button>
     <button class="j" data-l="m4">Modus 5</button>
   </div>
-  <p class="note" id="lst">Nicht verbunden. Automatik: Licht aus beim Grusel-Intro, an beim Rückspulen.</p>
+  <p class="note" id="lst">Nicht verbunden. Automatik: Preset 2 beim Grusel-Intro, Preset 5 ab dem Rückspulen zum Weihnachtsmann.</p>
 
   <details>
     <summary>Checkliste vor der Übergabe</summary>
@@ -400,7 +400,13 @@ async function glow(id, val) {
   if (!L.w) return;
   try { await L.w.write(glowPkt(id, val)); } catch (e) { lst('Senden fehlgeschlagen: ' + e.message); }
 }
-function autoLight(on) { if ($('lauto').checked) glow(8, on ? 1 : 0); }
+// Show automation: spooky intro = preset 2 (mode value 1), Santa = preset 5 (mode value 4)
+async function autoLight(christmas) {
+  if (!$('lauto').checked || !L.w) return;
+  await glow(8, 1);
+  await new Promise(r => setTimeout(r, 120));
+  await glow(7, christmas ? 4 : 1);
+}
 $('lcon').addEventListener('click', lightConnect);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-l]'); if (!b) return;
