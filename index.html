@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weihnachts-Soundboard</title>
+<meta name="claude:search" content="Ein Soundboard fürs Handy, mit dem man bei einer Geschenkübergabe über Bluetooth-Lautsprecher eine kleine Weihnachtsshow abspielt: ein gruseliges Monster-Intro, das mit einem Rückspul-Effekt in Weihnachtsmusik und eine Weihnachtsmann-Stimme umschlägt. Große Ablauf-Knöpfe der Reihe nach, dazu Joker-Antworten, automatisch leiser werdende Hintergrundmusik und Effekte. Dunkelgrüne Nacht-Optik mit Rot und Schnee-Weiß.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e2619;--card:#16362a;--card2:#1d4535;--ink:#f6f3ea;--mut:#b9cbbf;--red:#e0313f;--gold:#f2c14e;--line:#2b5a47}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(circle at 15% 8%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 70% 20%,#ffffff1c 0 1px,transparent 2px),radial-gradient(circle at 40% 60%,#ffffff14 0 1px,transparent 2px);background-size:90px 90px,130px 130px,70px 70px}
+header{padding:22px 16px 8px;max-width:720px;margin:auto}
+h1{font:700 40px/1.05 "Mountains of Christmas",cursive;margin:0;color:var(--ink)}
+h1 span{color:var(--red)}
+h2{font:800 15px/1.2 Nunito,sans-serif;margin:26px 0 10px;color:var(--gold)}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+main{max-width:720px;margin:auto;padding:0 16px 60px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:#0b1f15ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:720px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--card2);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:800}
+.stop{background:var(--red);color:#fff}
+.vol{display:flex;align-items:center;gap:8px;flex:1 1 160px;font-size:14px;color:var(--mut)}
+.vol input{flex:1;accent-color:var(--gold);height:30px}
+#ready{width:100%;padding:22px;border-radius:18px;background:var(--red);color:#fff;font-size:21px;font-weight:800;margin-top:14px;box-shadow:0 8px 30px #e0313f55}
+#ready[disabled]{background:var(--card2);box-shadow:none}
+.prog{height:6px;background:var(--card);border-radius:4px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;text-align:left;background:var(--card);border-radius:16px;padding:14px;border:2px solid transparent}
+.step b{display:block;font-size:18px}
+.step small{display:block;color:var(--mut);font-size:14px;margin-top:3px}
+.step .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:800;font-size:18px}
+.step.next{border-color:var(--gold);background:var(--card2)}
+.step.next .n{background:var(--gold);color:#1a1a1a}
+.step.done{opacity:.55}
+.on{border-color:var(--red)!important;box-shadow:0 0 0 3px #e0313f55;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 7px #e0313f22}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.j{background:var(--card);border-radius:14px;padding:14px 10px;min-height:58px;font-weight:800;border:2px solid transparent;text-align:center}
+.j.fx{background:#2a2418}
+.blk{display:grid;gap:6px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-left:22px}
+.chip{text-align:left;padding:9px 11px;min-height:48px;background:#122e23;border:1px solid var(--line)}
+.chip b{display:block;font-size:15px;color:var(--gold)}
+.chip small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-weight:400;font-size:12.5px;line-height:1.3;margin-top:2px}
+#jokers{grid-template-columns:minmax(0,1fr)}
+.jt{text-align:left;padding:12px 14px}.jt b{display:block;font-size:17px}.jt small{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:2px}
+#escape{display:none;width:100%;margin-top:8px;background:var(--gold);color:#1a1a1a;border-radius:14px;padding:14px;font-weight:800}
+.tag{font-size:11px;font-weight:800;color:#1a1a1a;background:var(--gold);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+details{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+details li{margin:6px 0;color:var(--mut)}
+.note{color:var(--mut);font-size:14px}
+#lock[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="lock" hidden style="position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px">
+  <form id="lockf" style="width:min(420px,100%);display:grid;gap:12px">
+    <h1>Weihnachts-<span>Show</span></h1>
+    <label for="pw">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password" style="font:inherit;font-size:18px;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--mut)"><input type="checkbox" id="pwkeep" checked> Auf diesem Handy merken</label>
+    <button class="pill stop" style="font-size:18px">Öffnen</button>
+    <p class="note" id="pwmsg"></p>
+  </form>
+</div>
+<div class="bar"><div class="in">
+  <button class="pill" id="mus">♪ Musik an</button>
+  <label class="vol">Musik <input id="mvol" type="range" min="0" max="100" value="45"></label>
+  <button class="pill stop" id="stop">■ Stopp</button>
+</div></div>
+<header>
+  <h1>Weihnachts-<span>Show</span></h1>
+  <p class="sub"><span id="who"></span>Handy mit den Glows koppeln, dann „Bereit machen“ tippen.</p>
+  <button id="ready">Bereit machen</button>
+  <div class="prog"><i id="pg"></i></div>
+  <p class="note" id="st"></p>
+</header>
+<main>
+  <h2>Ablauf – der Reihe nach</h2>
+  <div class="steps" id="steps"></div>
+  <button id="escape">⚡ Zu gruselig? Sofort zu Weihnachten springen</button>
+
+  <h2>Weitere Joker – passen immer</h2>
+  <div class="grid" id="jokers"></div>
+
+  <h2>Effekte</h2>
+  <div class="grid" id="fx"></div>
+
+  <h2>Licht der Glow (Test)</h2>
+  <p class="note">Vorher die Soundcore-App ganz schließen. Dann „Licht verbinden“ tippen und im Fenster die Glow auswählen.</p>
+  <div class="grid">
+    <button class="j" id="lcon">💡 Licht verbinden</button>
+    <label class="j" style="display:flex;gap:8px;align-items:center;justify-content:center"><input type="checkbox" id="lauto" checked> Automatik</label>
+    <button class="j" data-l="on">Licht an</button>
+    <button class="j" data-l="off">Licht aus</button>
+    <button class="j" data-l="m0">Modus 1</button>
+    <button class="j" data-l="m1">Modus 2</button>
+    <button class="j" data-l="m2">Modus 3</button>
+    <button class="j" data-l="m3">Modus 4</button>
+    <button class="j" data-l="m4">Modus 5</button>
+  </div>
+  <p class="note" id="lst">Nicht verbunden. Automatik: Licht aus beim Grusel-Intro, an beim Rückspulen.</p>
+
+  <details>
+    <summary>Checkliste vor der Übergabe</summary>
+    <ul>
+      <li>Alle drei Glows voll laden, in der soundcore-App die Abschaltautomatik aus- oder hochstellen.</li>
+      <li>Lichtmodus: Musik-Sync in warmen Rot/Orange-Tönen wählen.</li>
+      <li>PartyCast: Handy mit einer Glow koppeln, dann bei allen dreien die PartyCast-Taste drücken – erst dann einpacken.</li>
+      <li>Box-Lautstärke ca. 70 %, geregelt wird nur am Handy.</li>
+      <li>Handy: „Nicht stören“ an, Display-Timeout lang, diese Seite offen lassen.</li>
+      <li>Einmal „Bereit machen“ und den Testton im Nebenraum probieren.</li>
+    </ul>
+  </details>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = {ctx:null, buf:{}, bus:{}, music:null, musicVol:.45, voices:0, run:0, spooky:[], step:0, clips:{}, wake:null};
+
+const SFX = {atmo:'atmo_gruselig', herz:'herzschlag', glocken:'glitzer_glocken', schellen:'schellen_kurz', schlitten:'schlitten_weg', musik:'musik_jinglebells'};
+
+let STEPS = [], JOKERS = [];   // filled from clips.json (encrypted when hosted outside claude.ai)
+const HOOKS = {
+  intro: {run: el => intro(el)},
+  lied: {after: () => stopMusic(3)},
+  wichtel: {before: () => startMusic(4)},
+  geschenk: {after: () => setMusicVol(.85)},
+  abschied: {after: () => farewell()}
+};
+const FX = [['monster_lachen','Monster-Lachen'],['schellen','Schellen'],['glocken','Zauber-Glocken'],['schlitten','Schlitten fährt weg'],['rewind','Rückspulen'],['test','Testton']];
+
+// ---------- audio basics ----------
+const now = () => S.ctx.currentTime;
+const sleep = (ms, tk) => new Promise((ok, no) => setTimeout(() => tk === S.run ? ok() : no('abort'), ms));
+
+function play(name, bus, o = {}) {
+  const b = S.buf[name]; if (!b) return null;
+  const src = S.ctx.createBufferSource(), g = S.ctx.createGain();
+  src.buffer = b; src.loop = !!o.loop; src.playbackRate.value = o.rate || 1;
+  if (o.loop) { src.loopStart = .05; src.loopEnd = b.duration - .05; }
+  g.gain.value = o.fade ? 0 : (o.gain ?? 1);
+  if (o.fade) g.gain.linearRampToValueAtTime(o.gain ?? 1, now() + o.fade);
+  src.connect(g).connect(S.bus[bus]);
+  src.start(now(), o.offset || 0, o.dur);
+  const h = {src, g, done: new Promise(r => src.onended = r)};
+  if (o.spooky) S.spooky.push(h);
+  return h;
+}
+
+function duck(on) {
+  const g = S.bus.music.gain, t = now();
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+  g.setTargetAtTime(on ? S.musicVol * .2 : S.musicVol, on ? t : t + .25, on ? .08 : .45);
+}
+
+let curVoice = null;
+function stopVoice() {
+  if (curVoice) { try { curVoice.src.stop(); } catch (e) {} curVoice = null; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+
+async function voice(id, el) {
+  stopVoice();
+  el?.classList.add('on'); S.voices++; duck(true);
+  try {
+    if (S.buf['stimme_' + id]) {
+      curVoice = play('stimme_' + id, 'voice', {spooky: id.startsWith('monster')});
+      await curVoice.done;
+    } else {
+      await previewSpeak(id);
+    }
+  } finally {
+    el?.classList.remove('on');
+    if (--S.voices <= 0) { S.voices = 0; duck(false); }
+  }
+}
+
+function previewSpeak(id) {   // fallback until the real voices exist
+  return new Promise(r => {
+    try {
+      const c = S.clips[id], u = new SpeechSynthesisUtterance(c.text.replace(/\(.*?\)/g, 'Muahahaha haha'));
+      u.lang = 'de-DE'; u.pitch = c.voice === 'santa' ? .6 : .1; u.rate = c.voice === 'santa' ? .9 : .75;
+      u.onend = u.onerror = r; speechSynthesis.speak(u);
+      setTimeout(r, 30000);
+    } catch (e) { r(); }
+  });
+}
+
+function reversed(buf, secs) {
+  const n = Math.min(buf.length, Math.floor(secs * buf.sampleRate));
+  const out = S.ctx.createBuffer(buf.numberOfChannels, n, buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const a = buf.getChannelData(c), o = out.getChannelData(c), s = buf.length - n;
+    for (let i = 0; i < n; i++) o[i] = a[s + n - 1 - i];
+  }
+  return out;
+}
+
+// record spinning backwards fast + everything spooky slows to a halt
+async function rewind() {
+  const t = now();
+  for (const h of S.spooky) {
+    try {
+      h.src.playbackRate.cancelScheduledValues(t);
+      h.src.playbackRate.setValueAtTime(h.src.playbackRate.value, t);
+      h.src.playbackRate.exponentialRampToValueAtTime(.08, t + .9);
+      h.g.gain.setTargetAtTime(0, t + .3, .25);
+      h.src.stop(t + 1.6);
+    } catch (e) {}
+  }
+  S.spooky = [];
+  stopVoice();
+  const srcBuf = S.buf.stimme_monster_lachen || S.buf.stimme_monster_wecken || S.buf[SFX.atmo];
+  if (srcBuf) {
+    const src = S.ctx.createBufferSource(), g = S.ctx.createGain();
+    src.buffer = reversed(srcBuf, 3);
+    src.playbackRate.setValueAtTime(.7, t + .15);
+    src.playbackRate.exponentialRampToValueAtTime(4, t + 1.35);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .2);
+    g.gain.setValueAtTime(1, t + 1.15); g.gain.linearRampToValueAtTime(0, t + 1.45);
+    src.connect(g).connect(S.bus.fx); src.start(t); src.stop(t + 1.5);
+  }
+  await new Promise(r => setTimeout(r, 1550));
+}
+
+function startMusic(fade = 2) {
+  if (S.music) return;
+  S.music = play(SFX.musik, 'musicSrc', {loop: true, fade});
+  $('mus').textContent = '❚❚ Musik aus';
+}
+async function farewell() {
+  const tk = S.run;
+  fx('schlitten');
+  try { await sleep(3000, tk); stopMusic(8); } catch (e) {}
+}
+function stopMusic(fade = 0) {
+  if (!S.music) return;
+  const m = S.music, t = now(); S.music = null;
+  if (fade) { m.g.gain.setValueAtTime(m.g.gain.value, t); m.g.gain.linearRampToValueAtTime(0, t + fade); m.src.stop(t + fade + .1); }
+  else { m.g.gain.setTargetAtTime(0, t, .3); m.src.stop(t + 1.5); }
+  $('mus').textContent = '♪ Musik an';
+}
+function setMusicVol(v) {
+  S.musicVol = v; $('mvol').value = Math.round(v * 100);
+  if (!S.ctx) return;
+  if (!S.voices) duck(false);
+}
+
+function fx(key) {
+  if (key === 'rewind') return rewind();
+  if (key === 'test') return voice('j_hohoho');
+  if (key === 'monster_lachen') return voice('monster_lachen');
+  play(SFX[key], 'fx');
+}
+
+// ---------- the scenes ----------
+async function intro(el) {
+  const tk = S.run;
+  el.classList.add('on'); $('escape').style.display = 'block';
+  autoLight(false);
+  try {
+    play(SFX.atmo, 'fx', {loop: true, fade: 3, gain: .9, spooky: true});
+    await sleep(800, tk);
+    play(SFX.herz, 'fx', {gain: .8, spooky: true});
+    await sleep(2400, tk);
+    await voice('monster_wecken');
+    if (tk !== S.run) return;
+    await sleep(150, tk);
+    await voice('monster_lachen');
+    if (tk !== S.run) return;
+    await christmas(tk);
+  } catch (e) {} finally { el.classList.remove('on'); $('escape').style.display = 'none'; }
+}
+
+async function christmas(tk) {
+  autoLight(true);
+  $('escape').style.display = 'none';
+  await rewind();
+  await sleep(450, tk);
+  play(SFX.glocken, 'fx');
+  await sleep(900, tk);
+  startMusic(2.5);
+  await sleep(1800, tk);
+  await voice('santa_falscher_film');
+  await sleep(2200, tk);
+  await voice('santa_namen');
+}
+
+function stopAll() {
+  S.run++;
+  stopVoice(); S.voices = 0;
+  for (const h of S.spooky) { try { h.src.stop(); } catch (e) {} }
+  S.spooky = [];
+  stopMusic();
+  document.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
+  $('escape').style.display = 'none';
+}
+
+// ---------- UI ----------
+function renderSteps() {
+  $('steps').innerHTML = STEPS.map((s, i) => {
+    const c = S.clips[s.id];
+    const label = s.label || c.label, cue = s.cue || c.text;
+    const chips = (s.j || []).map(id => `<button class="j chip" data-j="${id}"><b>${esc(S.clips[id].label)}${tag(id)}</b><small>${esc(S.clips[id].text)}</small></button>`).join('');
+    return `<div class="blk"><button class="step" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(label)}${tag(s.id)}</b><small>${esc(cue)}</small></span></button>${chips ? `<div class="chips">${chips}</div>` : ''}</div>`;
+  }).join('');
+  $('jokers').innerHTML = JOKERS.map(id => `<button class="j jt" data-j="${id}"><b>${esc(S.clips[id].label)}${tag(id)}</b><small>${esc(S.clips[id].text)}</small></button>`).join('');
+  $('fx').innerHTML = FX.map(([k, l]) => `<button class="j fx" data-f="${k}">${esc(l)}</button>`).join('');
+  markNext();
+}
+const tag = id => S.ctx && S.clips[id] && !S.buf['stimme_' + id] ? '<span class="tag">Vorschau</span>' : '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function markNext() {
+  document.querySelectorAll('.step').forEach((b, i) => { b.classList.toggle('next', i === S.step); b.classList.toggle('done', i < S.step); });
+}
+
+function needCtx() { if (!S.ctx) { $('st').textContent = 'Erst oben „Bereit machen“ tippen.'; $('ready').scrollIntoView({behavior:'smooth'}); return true; } if (S.ctx.state !== 'running') S.ctx.resume(); return false; }
+
+$('steps').addEventListener('click', async e => {
+  const b = e.target.closest('.step'); if (!b || needCtx()) return;
+  const i = +b.dataset.i, s = STEPS[i];
+  S.step = i + 1; markNext();
+  if (s.run) { stopAll(); s.run(b); return; }
+  s.before?.();
+  await voice(s.id, b);
+  s.after?.();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-j]'); if (!b || needCtx()) return;
+  const id = b.dataset.j;
+  if (id === 'j_rudi' && S.buf.stimme_monster_lachen) {
+    b.classList.add('on');
+    const h = play('stimme_monster_lachen', 'fx', {dur: 1.6});
+    await h.done;
+  }
+  voice(id, b);
+});
+$('fx').addEventListener('click', e => { const b = e.target.closest('.j'); if (b && !needCtx()) fx(b.dataset.f); });
+$('escape').addEventListener('click', () => { const tk = ++S.run; $('escape').style.display = 'none'; christmas(tk).catch(() => {}); });
+$('stop').addEventListener('click', () => S.ctx && stopAll());
+$('mus').addEventListener('click', () => { if (needCtx()) return; S.music ? stopMusic() : startMusic(1.5); });
+$('mvol').addEventListener('input', e => setMusicVol(e.target.value / 100));
+
+$('ready').addEventListener('click', async () => {
+  const btn = $('ready');
+  if (S.ctx) { S.ctx.resume(); return; }
+  btn.disabled = true; btn.textContent = 'Lade Töne…';
+  S.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = S.ctx.createDynamicsCompressor();
+  comp.threshold.value = -10; comp.ratio.value = 4; comp.connect(S.ctx.destination);
+  for (const k of ['voice', 'fx', 'music']) { S.bus[k] = S.ctx.createGain(); S.bus[k].connect(comp); }
+  S.bus.musicSrc = S.ctx.createGain(); S.bus.musicSrc.connect(S.bus.music);
+  S.bus.music.gain.value = S.musicVol;
+  const files = [...Object.values(SFX), ...Object.keys(S.clips).map(id => 'stimme_' + id)];
+  let done = 0, miss = 0;
+  await Promise.all(files.map(async f => {
+    try {
+      S.buf[f] = await S.ctx.decodeAudioData(await getFile('audio/' + f + '.mp3', f.startsWith('stimme_')));
+    } catch (e) { if (f.startsWith('stimme_')) miss++; }
+    $('pg').style.width = (++done / files.length * 100) + '%';
+  }));
+  try { S.wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  btn.textContent = '✓ Bereit – Lautsprecher gekoppelt?';
+  $('st').textContent = miss ? `${miss} Stimmen fehlen noch – dafür spricht vorerst die Handy-Vorlesestimme (Vorschau).` : 'Alle Töne geladen. Viel Spaß!';
+  renderSteps();
+});
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && S.ctx) { try { S.wake = await navigator.wakeLock?.request('screen'); } catch (e) {} }
+});
+
+// ---------- Glow light via Web Serial over Bluetooth (RFCOMM) ----------
+const GLOW_UUID = '0cf12d31-fac3-4553-bd80-d6832e7b3166';
+const L = {port: null, w: null};
+const lst = t => $('lst').textContent = t;
+function glowPkt(id, val) {   // 08 EE 00 00 00 0E <id> 0B 00 <val> <sum>
+  const b = [0x08, 0xee, 0, 0, 0, 0x0e, id, 0x0b, 0, val];
+  b.push(b.reduce((a, x) => a + x, 0) & 255);
+  return new Uint8Array(b);
+}
+async function lightConnect() {
+  if (!('serial' in navigator)) { lst('Hier gibt es kein Web Serial – entweder blockiert der claude.ai-Rahmen es, oder Chrome ist zu alt (ab Version 137).'); return; }
+  try {
+    const port = await navigator.serial.requestPort({allowedBluetoothServiceClassIds: [GLOW_UUID], filters: [{bluetoothServiceClassId: GLOW_UUID}]});
+    await port.open({baudRate: 115200});
+    L.port = port; L.w = port.writable.getWriter();
+    (async () => { try { const r = port.readable.getReader(); while (true) { const {done} = await r.read(); if (done) break; } } catch (e) {} })();
+    lst('✓ Licht verbunden.');
+  } catch (e) { lst('Nicht verbunden: ' + e.name + ' – ' + e.message); }
+}
+async function glow(id, val) {
+  if (!L.w) return;
+  try { await L.w.write(glowPkt(id, val)); } catch (e) { lst('Senden fehlgeschlagen: ' + e.message); }
+}
+function autoLight(on) { if ($('lauto').checked) glow(8, on ? 1 : 0); }
+$('lcon').addEventListener('click', lightConnect);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-l]'); if (!b) return;
+  const k = b.dataset.l;
+  if (!L.w) { lst('Erst „Licht verbinden“ tippen.'); return; }
+  if (k === 'on') glow(8, 1); else if (k === 'off') glow(8, 0); else glow(7, +k.slice(1));
+});
+
+// ---------- optional encryption (for hosting outside claude.ai) ----------
+// Personal files live in enc/<hash>.bin as AES-GCM (12-byte IV + ciphertext);
+// the key comes from the password via PBKDF2-SHA256 (parameters in enc/meta.json).
+const CR = {key: null, meta: null};
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const unhex = s => new Uint8Array(s.match(/../g).map(x => parseInt(x, 16)));
+async function encName(path) {
+  return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(CR.meta.salt + ':' + path))).slice(0, 20);
+}
+async function decrypt(buf) {
+  const b = new Uint8Array(buf);
+  return crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, CR.key, b.slice(12));
+}
+async function getFile(path, secret) {
+  if (CR.key && secret) {
+    const r = await fetch('enc/' + await encName(path) + '.bin');
+    if (!r.ok) throw 0;
+    return decrypt(await r.arrayBuffer());
+  }
+  const r = await fetch(path); if (!r.ok) throw 0;
+  return r.arrayBuffer();
+}
+async function unlock(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  CR.key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: unhex(CR.meta.salt), iterations: CR.meta.iter},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  await decrypt(unhex(CR.meta.check));   // throws on a wrong password
+}
+function useClips(d) {
+  for (const c of d.clips) S.clips[c.id] = c;
+  STEPS = d.steps.map(s => ({...s, ...(HOOKS[s.hook] || {})}));
+  JOKERS = d.jokers;
+  $('who').textContent = d.title ? d.title + ' · ' : '';
+  renderSteps();
+}
+
+(async () => {
+  try {
+    const r = await fetch('clips.json');
+    if (r.ok) return useClips(await r.json());
+    CR.meta = await (await fetch('enc/meta.json')).json();
+  } catch (e) { $('st').textContent = 'Drehbuch konnte nicht geladen werden.'; return; }
+  const open = async pw => {
+    await unlock(pw);
+    useClips(JSON.parse(new TextDecoder().decode(await getFile('clips.json', true))));
+    $('lock').hidden = true;
+  };
+  let saved = null; try { saved = localStorage.getItem('ws-pw'); } catch (e) {}
+  if (saved) { try { await open(saved); return; } catch (e) { CR.key = null; } }
+  $('lock').hidden = false; $('pw').focus();
+  $('lockf').addEventListener('submit', async e => {
+    e.preventDefault(); $('pwmsg').textContent = 'Prüfe…';
+    try {
+      await open($('pw').value);
+      try { $('pwkeep').checked ? localStorage.setItem('ws-pw', $('pw').value) : localStorage.removeItem('ws-pw'); } catch (e) {}
+    } catch (err) { CR.key = null; $('pwmsg').textContent = 'Falsches Passwort.'; }
+  });
+})();
+}
+</script>
+</body>
+</html>
