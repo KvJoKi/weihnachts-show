@@ -444,11 +444,11 @@ async function decrypt(buf) {
 }
 async function getFile(path, secret) {
   if (CR.key && secret) {
-    const r = await fetch('enc/' + await encName(path) + '.bin');
+    const r = await fetch('enc/' + await encName(path) + '.bin', {cache:'no-cache'});
     if (!r.ok) throw 0;
     return decrypt(await r.arrayBuffer());
   }
-  const r = await fetch(path); if (!r.ok) throw 0;
+  const r = await fetch(path, {cache:'no-cache'}); if (!r.ok) throw 0;
   return r.arrayBuffer();
 }
 async function unlock(pw) {
@@ -467,9 +467,9 @@ function useClips(d) {
 
 (async () => {
   try {
-    const r = await fetch('clips.json');
+    const r = await fetch('clips.json', {cache:'no-cache'});
     if (r.ok) return useClips(await r.json());
-    CR.meta = await (await fetch('enc/meta.json')).json();
+    CR.meta = await (await fetch('enc/meta.json', {cache:'no-cache'})).json();
   } catch (e) { $('st').textContent = 'Drehbuch konnte nicht geladen werden.'; return; }
   const open = async pw => {
     await unlock(pw);
